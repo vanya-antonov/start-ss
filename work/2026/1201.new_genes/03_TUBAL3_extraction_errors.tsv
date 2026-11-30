@@ -1,0 +1,6 @@
+species_name	species	gene_symbol	ensembl_gene	transcript	error_type	description
+cow	Bos taurus	TUBAL3	ENSBTAG00000017740.7	ENSBTAT00000063478.3	insufficient_upstream_sequence	CDS starts at transcript position 23; need 23 upstream nt
+panda	Ailuropoda melanoleuca	TUBAL3	ENSAMEG00000027139.1	ENSAMET00000040174.1	insufficient_upstream_sequence	CDS starts at transcript position 1; need 23 upstream nt
+elephant	Loxodonta africana	TUBAL3	-	-	missing_transcript	No canonical transcript ID
+rabbit	Oryctolagus cuniculus	TUBAL3	ENSOCUG00000015608.4	ENSOCUT00000034887.1	insufficient_upstream_sequence	CDS starts at transcript position 1; need 23 upstream nt
+marmoset	Callithrix jacchus	TUBAL3	ENSCJAG00000020489.4	ENSCJAT00000040219.4	insufficient_upstream_sequence	CDS starts at transcript position 1; need 23 upstream nt

@@ -1,0 +1,9 @@
+statistic	value
+reference_species	Homo sapiens
+reference_transcript	ENST00000380419.8
+reference_structure_length	50
+num_smiles_mismatches	2
+num_orthologs	4
+num_conserved_orthologs	0
+percent_conserved	0.0
+nonhuman_rows_excluded_missing_or_invalid_structure	5

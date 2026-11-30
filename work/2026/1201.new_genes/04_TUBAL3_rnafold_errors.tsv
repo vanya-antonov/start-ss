@@ -1,0 +1,6 @@
+species_name	species	gene_symbol	transcript	error_type	description
+cow	Bos taurus	TUBAL3	ENSBTAT00000063478.3	ValueError	No sequence found in TSV or FASTA for cow|ENSBTAT00000063478.3
+panda	Ailuropoda melanoleuca	TUBAL3	ENSAMET00000040174.1	ValueError	No sequence found in TSV or FASTA for panda|ENSAMET00000040174.1
+elephant	Loxodonta africana	TUBAL3	-	ValueError	No sequence found in TSV or FASTA for elephant|-
+rabbit	Oryctolagus cuniculus	TUBAL3	ENSOCUT00000034887.1	ValueError	No sequence found in TSV or FASTA for rabbit|ENSOCUT00000034887.1
+marmoset	Callithrix jacchus	TUBAL3	ENSCJAT00000040219.4	ValueError	No sequence found in TSV or FASTA for marmoset|ENSCJAT00000040219.4
