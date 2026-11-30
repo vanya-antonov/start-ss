@@ -61,3 +61,9 @@ missing z-scores are retained at the end. Use `--output` or
 `--filtered-output` to choose different paths. The TSV filter is applied even
 when `--add_curves` is omitted; that option controls only whether the curves are
 drawn on the plot.
+
+## Results
+
+GC content versus −MFE, with points colored by Gamma-based normal score.
+
+![GC content versus −MFE colored by Gamma-based normal score](02_gc_vs_mfe_gamma_zscore.png)
