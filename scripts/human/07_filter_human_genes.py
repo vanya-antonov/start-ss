@@ -23,7 +23,7 @@ except ImportError as error:
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-EXPERIMENT_DIR = PROJECT_ROOT / "work" / "2026" / "1130.filter_human_genes"
+RESULTS_DIR = PROJECT_ROOT / "results" / "human"
 REQUIRED_COLUMNS = ("gene_name", "transcript", "GC", "free_energy")
 GABARAP_TRANSCRIPT = "NM_007278.2"
 
@@ -201,13 +201,13 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--plot-output",
         type=Path,
-        default=EXPERIMENT_DIR / "01_gc_vs_mfe_gabarap_threshold.png",
+        default=RESULTS_DIR / "07_gc_vs_mfe_gabarap_threshold.png",
         help="Output plot path (default: %(default)s)",
     )
     parser.add_argument(
         "--filtered-output",
         type=Path,
-        default=EXPERIMENT_DIR / "01_genes_on_or_above_gabarap_threshold.tsv",
+        default=RESULTS_DIR / "07_genes_on_or_above_gabarap_threshold.tsv",
         help="Output TSV path (default: %(default)s)",
     )
     return parser.parse_args()

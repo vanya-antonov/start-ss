@@ -157,9 +157,9 @@ the parallel curve through GABARAP. The plot and filtered TSV are written to
 the dated experiment directory.
 
 ```bash
-python scripts/human/07_filter_human_genes.py work/2026/1130.filter_human_genes/00_mane_start_codon_structure.tsv
+python scripts/human/07_filter_human_genes.py results/human/05_mane_start_codon_structure.tsv
 ```
 
-The outputs are `01_gc_vs_mfe_gabarap_threshold.png` and
-`01_genes_on_or_above_gabarap_threshold.tsv` in
-`work/2026/1130.filter_human_genes/`.
+The outputs are `results/human/07_gc_vs_mfe_gabarap_threshold.png` and
+`results/human/07_genes_on_or_above_gabarap_threshold.tsv`. Use
+`--plot-output` or `--filtered-output` to choose different paths.
