@@ -269,10 +269,10 @@ def automatic_paths(gene_name: str) -> tuple[Path, Path, Path, Path]:
     if not safe_name:
         raise ValueError("Gene name must contain filename-safe characters")
     return (
-        EXPERIMENT_DIR / f"01_{safe_name}_orthologs.tsv",
-        EXPERIMENT_DIR / f"02_{safe_name}_transcripts.fasta",
         EXPERIMENT_DIR / f"02_{safe_name}_orthologs.tsv",
-        EXPERIMENT_DIR / f"02_{safe_name}_extraction_errors.tsv",
+        EXPERIMENT_DIR / f"03_{safe_name}_transcripts.fasta",
+        EXPERIMENT_DIR / f"03_{safe_name}_orthologs.tsv",
+        EXPERIMENT_DIR / f"03_{safe_name}_extraction_errors.tsv",
     )
 
 

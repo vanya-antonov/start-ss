@@ -96,3 +96,41 @@ orthologs, and the conservation percentage. It is written to
 `num_structure_mismatches_with_human` and `structure_match_human`. The match
 column is `yes` when the mismatch count is at or below the configured threshold;
 the human row and rows without a valid structure use `-` in both columns.
+
+### TUBAL3 workflow
+
+Run the TUBAL3 analysis with the isolated script copies in
+`work/2026/1201.new_genes/`. The first step writes the human row and supported
+nonhuman ortholog rows to `01_TUBAL3_orthologs.tsv`; each following script reads
+the previous numbered TSV. Ensembl release 116 canonical-transcript and cDNA
+tables must be available as described above.
+
+#### Step 1. Retrieve NCBI orthologs
+
+```sh
+python work/2026/1201.new_genes/01_download_orthologs_from_ncbi.py TUBAL3
+```
+
+#### Step 2. Add Ensembl canonical transcript annotations
+
+```sh
+python work/2026/1201.new_genes/02_add_canonical_transcripts.py TUBAL3
+```
+
+#### Step 3. Retrieve transcripts and extract start-codon windows
+
+```sh
+python work/2026/1201.new_genes/03_extract_start_codon_sequences.py TUBAL3
+```
+
+#### Step 4. Calculate minimum free energies
+
+```sh
+python work/2026/1201.new_genes/04_calculate_mfe.py TUBAL3
+```
+
+#### Step 5. Estimate structure conservation
+
+```sh
+python work/2026/1201.new_genes/05_estimate_structure_conservation.py TUBAL3
+```

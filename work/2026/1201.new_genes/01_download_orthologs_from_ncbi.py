@@ -28,11 +28,13 @@ HUMAN_TAXON_ID = SPECIES_DICT["human"]["ncbi_taxon_id"]
 REQUEST_INTERVAL_SECONDS = 0.21  # 5 requests/s, NCBI's default limit.
 MAX_ATTEMPTS = 5
 TIMEOUT_SECONDS = 60
-LOG = logging.getLogger("ncbi_gabarap_orthologs")
+LOG = logging.getLogger("ncbi_orthologs")
 OUTPUT_COLUMNS = [
+    "species_name",
+    "species",
+    "gene_symbol",
     "human_gene_symbol",
     "human_gene_id",
-    "species",
     "taxon_id",
     "ortholog_gene_id",
     "ortholog_gene_symbol",
@@ -101,13 +103,13 @@ class NCBIClient:
 
 
 def configured_targets() -> list[tuple[str, str, int]]:
-    """Return configured nonhuman species and taxonomy IDs in project order."""
+    """Return nonhuman species with Ensembl annotations in project order."""
     targets = []
     ordered_species = sorted(
         SPECIES_DICT.items(), key=lambda item: item[1]["sort_order"]
     )
     for key, details in ordered_species:
-        if key == "human":
+        if key == "human" or details.get("ensembl_species_name") in {None, "", "-"}:
             continue
         taxon_id = details.get("ncbi_taxon_id")
         if not taxon_id:
@@ -167,17 +169,23 @@ def collect_ortholog_rows(
     endpoint = f"/gene/id/{quote(human_gene['gene_id'], safe='')}/orthologs"
     payload = client.get_json(endpoint, f"orthologs_{human_gene['gene_id']}")
     reports = reports_from_response(payload)
-    targets = {str(taxon_id): (label, taxon_id) for _, label, taxon_id in configured_targets()}
+    targets = {
+        str(taxon_id): (species_name, label, taxon_id)
+        for species_name, label, taxon_id in configured_targets()
+    }
     rows_by_taxon: dict[str, list[dict[str, str]]] = {taxon: [] for taxon in targets}
     for report in reports:
         fields = gene_fields(report)
         if fields["tax_id"] not in targets:
             continue
-        species, taxon_id = targets[fields["tax_id"]]
+        species_name, species, taxon_id = targets[fields["tax_id"]]
         if not fields["gene_id"]:
             LOG.warning("Skipping ortholog report without GeneID for taxon %s", taxon_id)
             continue
         rows_by_taxon[fields["tax_id"]].append({
+            "species_name": species_name,
+            "species": species,
+            "gene_symbol": fields["symbol"] or "-",
             "human_gene_symbol": symbol,
             "human_gene_id": human_gene["gene_id"],
             "species": species,
@@ -187,13 +195,27 @@ def collect_ortholog_rows(
             "ortholog_type": fields["ortholog_type"] or "-",
         })
 
-    rows = []
-    for taxon, (species, taxon_id) in targets.items():
+    human_species = SPECIES_DICT["human"]
+    rows = [{
+        "species_name": "human",
+        "species": human_species["species"],
+        "gene_symbol": symbol,
+        "human_gene_symbol": symbol,
+        "human_gene_id": human_gene["gene_id"],
+        "taxon_id": str(HUMAN_TAXON_ID),
+        "ortholog_gene_id": human_gene["gene_id"],
+        "ortholog_gene_symbol": symbol,
+        "ortholog_type": "self",
+    }]
+    for taxon, (species_name, species, taxon_id) in targets.items():
         species_rows = rows_by_taxon[taxon]
         if species_rows:
             rows.extend(species_rows)
         else:
             rows.append({
+                "species_name": species_name,
+                "species": species,
+                "gene_symbol": "-",
                 "human_gene_symbol": symbol,
                 "human_gene_id": human_gene["gene_id"],
                 "species": species,
@@ -225,7 +247,7 @@ def write_table(path: Path, rows: list[dict[str, str]]) -> None:
 def main() -> int:
     """Run symbol resolution, ortholog retrieval, and table creation."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("gene_symbol", help="Human gene symbol, for example GABARAP")
+    parser.add_argument("gene_symbol", help="Human gene symbol, for example TUBAL3")
     parser.add_argument(
         "output_file",
         nargs="?",
@@ -250,7 +272,7 @@ def main() -> int:
             if not output_path.is_absolute():
                 output_path = Path.cwd() / output_path
         else:
-            output_path = EXPERIMENT_DIR / f"01_{safe_filename(symbol)}_ncbi_orthologs.tsv"
+            output_path = EXPERIMENT_DIR / f"01_{safe_filename(symbol)}_orthologs.tsv"
         write_table(output_path, rows)
     except (NCBIRequestError, ValueError, OSError, json.JSONDecodeError) as error:
         LOG.error("Analysis stopped: %s", error)
@@ -259,7 +281,7 @@ def main() -> int:
     print(f"Human {symbol} GeneID: {human_gene['gene_id']}")
     found_orthologs = sum(
         1 for row in rows
-        if row["ortholog_gene_id"] != "-"
+        if row["species_name"] != "human" and row["ortholog_gene_id"] != "-"
     )
     configured_species = len(configured_targets())
     print(

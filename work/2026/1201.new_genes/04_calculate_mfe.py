@@ -18,13 +18,8 @@ from typing import TextIO
 
 
 EXPERIMENT_DIR = Path(__file__).resolve().parent
-EXPECTED_HUMAN_TRANSCRIPT = "ENST00000302386.10"
-EXPECTED_HUMAN_SEQUENCE = "TGTCCAGCCCGGTTCCCGGGAGGATGAAGTTCGTGTACAAAGAAGAGCAT"
-EXPECTED_HUMAN_GC = 54.0
-EXPECTED_HUMAN_MFE = -14.80
-MFE_TOLERANCE = 0.01
 PROGRESS_INTERVAL = 500
-LOG = logging.getLogger("calculate_gabarap_mfe")
+LOG = logging.getLogger("calculate_mfe")
 ERROR_COLUMNS = (
     "species_name",
     "species",
@@ -201,59 +196,10 @@ def automatic_paths(gene_name: str) -> tuple[Path, Path, Path]:
     if not safe_name:
         raise ValueError("Gene name must contain filename-safe characters")
     return (
-        EXPERIMENT_DIR / f"02_{safe_name}_orthologs.tsv",
         EXPERIMENT_DIR / f"03_{safe_name}_orthologs.tsv",
-        EXPERIMENT_DIR / f"03_{safe_name}_rnafold_errors.tsv",
+        EXPERIMENT_DIR / f"04_{safe_name}_orthologs.tsv",
+        EXPERIMENT_DIR / f"04_{safe_name}_rnafold_errors.tsv",
     )
-
-
-def validate_human_reference(
-    successful_rows: list[dict[str, str]], rows: list[dict[str, str]]
-) -> None:
-    """Check the known human GABARAP sequence and its default MFE when present."""
-    reference = next(
-        (
-            row
-            for row in rows
-            if row["species_name"] == "human"
-            and transcript_for_row(row) == EXPECTED_HUMAN_TRANSCRIPT
-        ),
-        None,
-    )
-    if reference is None:
-        LOG.warning("Human reference transcript %s is absent from input", EXPECTED_HUMAN_TRANSCRIPT)
-        return
-    sequence = reference.get("sequence", "").strip().upper()
-    if sequence and sequence != EXPECTED_HUMAN_SEQUENCE:
-        LOG.warning("Human reference sequence differs from the documented 50-nt example")
-        return
-    result = next(
-        (
-            row
-            for row in successful_rows
-            if row["species_name"] == "human"
-            and transcript_for_row(row) == EXPECTED_HUMAN_TRANSCRIPT
-        ),
-        None,
-    )
-    if result is None:
-        LOG.warning("Human reference sequence was not successfully folded")
-        return
-    mfe = float(result["_raw_MFE"])
-    if abs(mfe - EXPECTED_HUMAN_MFE) <= MFE_TOLERANCE:
-        LOG.info(
-            "Human GABARAP MFE matches %.2f kcal/mol within %.2f",
-            EXPECTED_HUMAN_MFE,
-            MFE_TOLERANCE,
-        )
-    else:
-        LOG.warning(
-            "Human GABARAP MFE is %.2f kcal/mol; expected %.2f (tolerance %.2f). "
-            "Check ViennaRNA version and folding settings; parameters were not changed.",
-            mfe,
-            EXPECTED_HUMAN_MFE,
-            MFE_TOLERANCE,
-        )
 
 
 def report_gc_distribution(rows: list[dict[str, str]]) -> None:
@@ -408,7 +354,6 @@ def main() -> int:
             errors_path.unlink(missing_ok=True)
             LOG.info("No folding errors; error report not created")
 
-        validate_human_reference(successful, rows)
         report_gc_distribution(successful)
         LOG.info("Total input windows: %d", len(tasks))
         LOG.info("Successfully folded: %d", len(successful))
