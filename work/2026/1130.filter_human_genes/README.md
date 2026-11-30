@@ -41,3 +41,17 @@ python work/2026/1130.filter_human_genes/01_compute_zscore.py work/2026/1130.fil
 The output is `01_mane_start_codon_structure.tsv` beside the input. SciPy is
 included in `scripts-env.yml` for Gamma fitting, CDF evaluation, and the inverse
 normal CDF.
+
+### Step 2. Plot Gamma-based normal scores
+
+Plot GC content against −MFE, coloring points blue for negative scores, grey
+near zero or when the score is missing, and red for positive scores. The color
+scale is clipped symmetrically at ±3. Add the quadratic trendline and the
+parallel curve through GABARAP with `--add_curves`.
+
+```sh
+python work/2026/1130.filter_human_genes/02_plot_gamma_zscore.py work/2026/1130.filter_human_genes/01_mane_start_codon_structure.tsv --add_curves
+```
+
+The plot is written to `02_gc_vs_mfe_gamma_zscore.png` beside the script. Use
+`--output` to choose another path.
