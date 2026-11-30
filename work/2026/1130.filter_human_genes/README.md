@@ -11,8 +11,8 @@ curve passing through it.
 Copy the input from the repository root:
 
 ```sh
-mkdir -p work/1130.filter_human_genes
-cp results/human/05_mane_start_codon_structure.tsv work/1130.filter_human_genes/00_05_mane_start_codon_structure.tsv
+mkdir -p work/2026/1130.filter_human_genes
+cp results/human/05_mane_start_codon_structure.tsv work/2026/1130.filter_human_genes/00_05_mane_start_codon_structure.tsv
 ```
 
 ## Commands
@@ -29,7 +29,7 @@ Fit the trendline using all valid input rows, then save the plot and a TSV
 containing the original columns for selected rows, including GABARAP.
 
 ```sh
-python work/1130.filter_human_genes/01_filter_human_genes.py work/1130.filter_human_genes/00_05_mane_start_codon_structure.tsv
+python work/2026/1130.filter_human_genes/01_filter_human_genes.py work/2026/1130.filter_human_genes/00_05_mane_start_codon_structure.tsv
 ```
 
 The outputs are `01_gc_vs_mfe_gabarap_threshold.png` and
