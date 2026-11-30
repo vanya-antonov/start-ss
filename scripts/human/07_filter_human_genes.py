@@ -22,7 +22,8 @@ except ImportError as error:
     ) from error
 
 
-EXPERIMENT_DIR = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+EXPERIMENT_DIR = PROJECT_ROOT / "work" / "2026" / "1130.filter_human_genes"
 REQUIRED_COLUMNS = ("gene_name", "transcript", "GC", "free_energy")
 GABARAP_TRANSCRIPT = "NM_007278.2"
 

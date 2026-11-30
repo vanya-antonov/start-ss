@@ -149,3 +149,17 @@ more negative MFE predictions and stronger predicted structures. Each point is
 one transcript; GABARAP is highlighted in red. Rows with missing or non-numeric
 GC or free-energy values are skipped and counted in the console output, which
 also reports the plotted transcript count and GABARAP coordinates.
+
+## Step 7. Filter genes by GC content and −MFE
+
+Fit a quadratic trendline to the human MANE data, then select rows on or above
+the parallel curve through GABARAP. The plot and filtered TSV are written to
+the dated experiment directory.
+
+```bash
+python scripts/human/07_filter_human_genes.py work/2026/1130.filter_human_genes/00_mane_start_codon_structure.tsv
+```
+
+The outputs are `01_gc_vs_mfe_gabarap_threshold.png` and
+`01_genes_on_or_above_gabarap_threshold.tsv` in
+`work/2026/1130.filter_human_genes/`.
