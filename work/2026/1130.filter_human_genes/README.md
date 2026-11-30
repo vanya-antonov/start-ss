@@ -53,5 +53,11 @@ parallel curve through GABARAP with `--add_curves`.
 python work/2026/1130.filter_human_genes/02_plot_gamma_zscore.py work/2026/1130.filter_human_genes/01_mane_start_codon_structure.tsv --add_curves
 ```
 
-The plot is written to `02_gc_vs_mfe_gamma_zscore.png` beside the script. Use
-`--output` to choose another path.
+The plot and filtered TSV are written beside the script as
+`02_gc_vs_mfe_gamma_zscore.png` and
+`02_genes_on_or_above_gabarap_threshold.tsv`. The TSV uses the same on-or-above
+GABARAP threshold as script 07 and is sorted by `gamma_zscore` descending;
+missing z-scores are retained at the end. Use `--output` or
+`--filtered-output` to choose different paths. The TSV filter is applied even
+when `--add_curves` is omitted; that option controls only whether the curves are
+drawn on the plot.

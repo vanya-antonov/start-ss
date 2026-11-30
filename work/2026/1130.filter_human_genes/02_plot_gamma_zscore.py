@@ -29,8 +29,10 @@ ZSCORE_COLORMAP = LinearSegmentedColormap.from_list(
 ZSCORE_NORM = Normalize(vmin=-ZSCORE_LIMIT, vmax=ZSCORE_LIMIT, clip=True)
 
 
-def load_plot_data(input_path: Path) -> tuple[pd.DataFrame, int, int]:
-    """Load z-score results and retain rows with valid coordinates."""
+def load_plot_data(
+    input_path: Path,
+) -> tuple[pd.DataFrame, int, int, tuple[str, ...]]:
+    """Load z-score results and retain rows with valid plot coordinates."""
     if not input_path.is_file():
         raise FileNotFoundError(f"Input TSV not found: {input_path}")
 
@@ -38,6 +40,7 @@ def load_plot_data(input_path: Path) -> tuple[pd.DataFrame, int, int]:
     missing_columns = set(REQUIRED_COLUMNS) - set(frame.columns)
     if missing_columns:
         raise ValueError(f"Input is missing required columns: {sorted(missing_columns)}")
+    original_columns = tuple(frame.columns)
 
     frame["_gc"] = pd.to_numeric(frame["GC"], errors="coerce")
     frame["_free_energy"] = pd.to_numeric(frame["free_energy"], errors="coerce")
@@ -63,7 +66,7 @@ def load_plot_data(input_path: Path) -> tuple[pd.DataFrame, int, int]:
         raise ValueError(f"Expected exactly one valid GABARAP row; found {gabarap_count}")
 
     missing_zscore_count = int((~np.isfinite(frame["_zscore"])).sum())
-    return frame, excluded_count, missing_zscore_count
+    return frame, excluded_count, missing_zscore_count, original_columns
 
 
 def fit_gabarap_curves(frame: pd.DataFrame) -> tuple[np.ndarray, float]:
@@ -204,6 +207,35 @@ def plot_data(
             temporary_path.unlink(missing_ok=True)
 
 
+def write_filtered_rows(
+    frame: pd.DataFrame,
+    curves: tuple[np.ndarray, float],
+    original_columns: tuple[str, ...],
+    output_path: Path,
+) -> int:
+    """Write above-threshold rows with descending z-scores and missing last."""
+    coefficients, offset = curves
+    fitted_values = np.polyval(coefficients, frame["_gc"].to_numpy(dtype=float))
+    threshold_values = fitted_values + offset
+    selected = (
+        frame["_minus_mfe"].to_numpy(dtype=float) >= threshold_values
+    ) | frame["_is_gabarap"].to_numpy(dtype=bool)
+    output = frame.loc[selected].sort_values(
+        "_zscore",
+        ascending=False,
+        na_position="last",
+        kind="stable",
+    )
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output.loc[:, list(original_columns)].to_csv(
+        output_path,
+        sep="\t",
+        index=False,
+        lineterminator="\n",
+    )
+    return len(output)
+
+
 def parse_args() -> argparse.Namespace:
     """Parse the required input and optional plot settings."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -219,6 +251,12 @@ def parse_args() -> argparse.Namespace:
         help="Output plot path (default: %(default)s)",
     )
     parser.add_argument(
+        "--filtered-output",
+        type=Path,
+        default=EXPERIMENT_DIR / "02_genes_on_or_above_gabarap_threshold.tsv",
+        help="Filtered TSV path (default: %(default)s)",
+    )
+    parser.add_argument(
         "--add_curves",
         action="store_true",
         help="Add a quadratic trendline and a parallel curve through GABARAP",
@@ -231,20 +269,32 @@ def main() -> int:
     args = parse_args()
     try:
         print(f"Reading input TSV: {args.input_tsv}")
-        frame, excluded_count, missing_zscore_count = load_plot_data(args.input_tsv)
-        curves = fit_gabarap_curves(frame) if args.add_curves else None
+        frame, excluded_count, missing_zscore_count, original_columns = load_plot_data(
+            args.input_tsv
+        )
+        fitted_curves = fit_gabarap_curves(frame)
+        visible_curves = fitted_curves if args.add_curves else None
         print(f"Transcripts plotted: {len(frame)}")
         print(f"Rows skipped for invalid plot coordinates: {excluded_count}")
         print(f"Rows shown grey for missing z-scores: {missing_zscore_count}")
-        if curves is not None:
+        if args.add_curves:
             print("Added quadratic trendline and parallel GABARAP curve")
         print(f"Saving plot: {args.output}")
-        plot_data(frame, args.output, curves)
+        plot_data(frame, args.output, visible_curves)
+        print(f"Writing filtered TSV: {args.filtered_output}")
+        selected_count = write_filtered_rows(
+            frame,
+            fitted_curves,
+            original_columns,
+            args.filtered_output,
+        )
     except (OSError, ValueError, pd.errors.ParserError, np.linalg.LinAlgError) as error:
         print(f"Plot creation failed: {error}")
         return 1
 
+    print(f"Rows on or above the GABARAP threshold: {selected_count}")
     print(f"Plot saved to: {args.output}")
+    print(f"Filtered TSV saved to: {args.filtered_output}")
     return 0
 
 
