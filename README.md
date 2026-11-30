@@ -17,3 +17,14 @@ Update
 ```bash
 mamba env update -f scripts-env.yml --prune
 ```
+
+## Tests
+
+The tests cover RNA dot-bracket validation and the number of human base pairs
+missing from another structure. Activate the scripts environment, then run all
+tests from the repository root:
+
+```bash
+mamba activate start-ss-scripts
+pytest
+```

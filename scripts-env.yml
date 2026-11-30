@@ -10,3 +10,4 @@ dependencies:
   - requests=2.34.2
   - viennarna=2.7.2
   - plotly=7.2.0
+  - pytest=9.2.0
